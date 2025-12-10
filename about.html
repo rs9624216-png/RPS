@@ -1,0 +1,176 @@
+{% extends "base.html" %}
+
+{% block title %}About - Rock Paper Scissors{% endblock %}
+
+{% block content %}
+<style>
+    body {
+        font-family: 'Roboto', sans-serif;
+        background: url('https://images.unsplash.com/photo-1511512578047-dfb367046420?auto=format&fit=crop&w=1500&q=80') 
+                    no-repeat center center/cover;
+        position: relative;
+        color: #333;
+        margin: 0;
+        padding: 0;
+    }
+
+    /* Background Overlay */
+    body::before {
+        content: "";
+        position: fixed;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        background: rgba(0,0,0,0.45);
+        backdrop-filter: blur(2px);
+        z-index: -1;
+    }
+
+    /* Header Section */
+    header.about-header {
+        background-color: rgba(255, 111, 97, 0.9);
+        color: #fff;
+        padding: 50px 20px;
+        text-align: center;
+        border-radius: 15px;
+        margin-bottom: 40px;
+    }
+
+    header.about-header h1 {
+        font-size: 3rem;
+        margin-bottom: 10px;
+    }
+
+    header.about-header p {
+        font-size: 1.2rem;
+        color: #fdfdfd;
+    }
+
+    /* Cards Section */
+    .section {
+        display: flex;
+        flex-wrap: wrap;
+        justify-content: center;
+        align-items: stretch;
+        padding: 40px 20px;
+        gap: 30px;
+    }
+
+    .card {
+        background-color: rgba(255,255,255,0.9);
+        border-radius: 15px;
+        box-shadow: 0 8px 20px rgba(0,0,0,0.25);
+        flex: 1 1 300px;
+        max-width: 380px;
+        padding: 30px;
+        text-align: center;
+        transition: transform 0.3s;
+    }
+
+    .card:hover {
+        transform: translateY(-10px);
+    }
+
+    .card img {
+        width: 60px;
+        height: 60px;
+        margin-bottom: 20px;
+    }
+
+    .card h3 {
+        font-size: 1.4rem;
+        margin-bottom: 15px;
+    }
+
+    .card p {
+        font-size: 1rem;
+        color: #444;
+    }
+
+</style>
+
+
+<!-- Header -->
+<header class="about-header">
+    <h1>About Rock Paper Scissors AI Game</h1>
+    <p>Experience a smart, interactive Rock Paper Scissors game enhanced with real-time tracking, AI logic, and beautiful design.</p>
+</header>
+
+
+<!-- ⭐ SECTION 1: Game Logic -->
+<div class="section">
+
+    <div class="card">
+        <img src="https://cdn-icons-png.flaticon.com/512/809/809957.png" alt="Logic Icon">
+        <h3>Smart Game Logic</h3>
+        <p>The game uses optimized rules and fast decision-making to determine winners instantly and accurately.</p>
+    </div>
+
+    <div class="card">
+        <img src="https://cdn-icons-png.flaticon.com/512/2889/2889676.png" alt="AI Icon">
+        <h3>AI Move Prediction</h3>
+        <p>The computer opponent analyzes previous moves and uses probability logic to enhance gameplay challenge.</p>
+    </div>
+
+    <div class="card">
+        <img src="https://cdn-icons-png.flaticon.com/512/633/633652.png" alt="Code Icon">
+        <h3>Clean Python Backend</h3>
+        <p>Backend logic is written in structured Python for fast performance and smooth user interactions.</p>
+    </div>
+
+</div>
+
+
+
+
+<!-- ⭐ SECTION 2: Hand Tracking -->
+<div class="section">
+
+    <div class="card">
+        <img src="https://cdn-icons-png.flaticon.com/512/5024/5024699.png" alt="Tracking Icon">
+        <h3>Real-Time Hand Tracking</h3>
+        <p>Mediapipe hand-tracking detects your gestures instantly using your webcam.</p>
+    </div>
+
+    <div class="card">
+        <img src="https://cdn-icons-png.flaticon.com/512/10321/10321721.png" alt="Camera Icon">
+        <h3>Gesture Recognition</h3>
+        <p>Your hand shapes (Rock, Paper, Scissors) are recognized with high accuracy.</p>
+    </div>
+
+    <div class="card">
+        <img src="https://cdn-icons-png.flaticon.com/512/7696/7696574.png" alt="Screen Icon">
+        <h3>Smooth Live Feed</h3>
+        <p>The game shows your camera feed and overlays results in real time for a fun, interactive experience.</p>
+    </div>
+
+</div>
+
+
+
+
+<!-- ⭐ SECTION 3: Score & UI Features -->
+<div class="section">
+
+    <div class="card">
+        <img src="https://cdn-icons-png.flaticon.com/512/1828/1828884.png" alt="Score Icon">
+        <h3>Score Tracking</h3>
+        <p>Your wins, losses, and draws are tracked live throughout the game.</p>
+    </div>
+
+    <div class="card">
+        <img src="https://cdn-icons-png.flaticon.com/512/4315/4315609.png" alt="UI Icon">
+        <h3>Beautiful Interface</h3>
+        <p>A clean, modern UI ensures the game looks attractive and is easy to use.</p>
+    </div>
+
+    <div class="card">
+        <img src="https://cdn-icons-png.flaticon.com/512/5977/5977585.png" alt="Responsive Icon">
+        <h3>Fast & Responsive</h3>
+        <p>The application works seamlessly on all devices, delivering a smooth gameplay experience.</p>
+    </div>
+
+</div>
+
+{% endblock %}

@@ -1,0 +1,158 @@
+{% extends "base.html" %}
+
+{% block title %}Game History{% endblock %}
+
+{% block content %}
+
+<style>
+    /* PAGE TITLE */
+    .history-title {
+        text-align: center;
+        font-size: 40px;
+        color: #00eaff;
+        margin-bottom: 25px;
+        animation: fadeDown 1s ease;
+        letter-spacing: 1px;
+    }
+
+    /* STATS CARDS */
+    .stats-container {
+        display: flex;
+        justify-content: center;
+        gap: 30px;
+        margin-bottom: 40px;
+        flex-wrap: wrap;
+    }
+
+    .stat-card {
+        background: rgba(255, 255, 255, 0.08);
+        padding: 20px 35px;
+        border-radius: 15px;
+        text-align: center;
+        color: #fff;
+        box-shadow: 0 0 12px rgba(0, 200, 255, 0.25);
+        backdrop-filter: blur(6px);
+        animation: fadeUp 1s ease;
+        min-width: 180px;
+        transition: 0.3s ease;
+    }
+
+    .stat-card:hover {
+        transform: translateY(-6px);
+        box-shadow: 0 0 18px rgba(0, 250, 255, 0.5);
+    }
+
+    .stat-card h2 {
+        margin: 0;
+        font-size: 35px;
+        color: #00eaff;
+    }
+
+    .stat-card p {
+        margin: 5px 0 0;
+        color: #ddd;
+        font-size: 16px;
+    }
+
+    /* TABLE DESIGN */
+    .history-table {
+        width: 90%;
+        margin: auto;
+        border-collapse: collapse;
+        overflow: hidden;
+        border-radius: 12px;
+        background: rgba(255, 255, 255, 0.06);
+        backdrop-filter: blur(6px);
+        box-shadow: 0 0 15px rgba(0, 200, 255, 0.2);
+        animation: fadeUp 1.5s ease;
+    }
+
+    .history-table th,
+    .history-table td {
+        padding: 15px;
+        text-align: center;
+        color: #fff;
+    }
+
+    .history-table th {
+        background: rgba(0, 200, 255, 0.2);
+        color: #00eaff;
+        text-transform: uppercase;
+        font-weight: 600;
+        letter-spacing: 1px;
+    }
+
+    .history-table tr {
+        transition: 0.3s ease;
+    }
+
+    .history-table tr:hover {
+        background: rgba(0, 200, 255, 0.1);
+        transform: scale(1.01);
+    }
+
+    /* RESULT COLORS */
+    .win { color: #00ff9d; font-weight: 600; }
+    .lose { color: #ff7676; font-weight: 600; }
+    .draw { color: #fff9a1; font-weight: 600; }
+
+    /* ANIMATIONS */
+    @keyframes fadeUp {
+        from { opacity: 0; transform: translateY(40px); }
+        to { opacity: 1; transform: translateY(0); }
+    }
+
+    @keyframes fadeDown {
+        from { opacity: 0; transform: translateY(-40px); }
+        to { opacity: 1; transform: translateY(0); }
+    }
+</style>
+
+<h1 class="history-title">Match History</h1>
+
+<!-- SCORE CARDS -->
+<div class="stats-container">
+    <div class="stat-card">
+        <h2>{{ score.user }}</h2>
+        <p>User Wins</p>
+    </div>
+
+    <div class="stat-card">
+        <h2>{{ score.ai }}</h2>
+        <p>AI Wins</p>
+    </div>
+
+    <div class="stat-card">
+        <h2>{{ score.draw }}</h2>
+        <p>Draws</p>
+    </div>
+</div>
+
+<!-- MATCH HISTORY TABLE -->
+<table class="history-table">
+    <tr>
+        <th>User Move</th>
+        <th>AI Move</th>
+        <th>Result</th>
+    </tr>
+
+    {% for item in history %}
+    <tr>
+        <td>{{ item.user }}</td>
+        <td>{{ item.ai }}</td>
+        <td class="
+            {% if item.result == 'Win' %}
+                win
+            {% elif item.result == 'Lose' %}
+                lose
+            {% else %}
+                draw
+            {% endif %}
+        ">
+            {{ item.result }}
+        </td>
+    </tr>
+    {% endfor %}
+</table>
+
+{% endblock %}

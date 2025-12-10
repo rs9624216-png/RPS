@@ -1,0 +1,159 @@
+{% extends "base.html" %}
+{% block title %}Contact Us{% endblock %}
+
+{% block content %}
+
+<style>
+    /* MAIN WRAPPER */
+    .contact-wrapper {
+        display: flex;
+        justify-content: space-between;
+        margin-top: 50px;
+        gap: 30px;
+        animation: fadeUp 1.1s ease;
+        flex-wrap: wrap;
+    }
+
+    /* COMMON GLASS CARD STYLE */
+    .contact-card {
+        flex: 1;
+        min-width: 380px;
+        height: 480px;
+        background: rgba(255, 255, 255, 0.08);
+        padding: 25px;
+        border-radius: 15px;
+        box-shadow: 0 0 15px rgba(0, 200, 255, 0.25);
+        backdrop-filter: blur(6px);
+        animation: fadeUp 1s ease;
+    }
+
+    /* MAP CONTAINER */
+    .map-container iframe {
+        width: 100%;
+        height: 100%;
+        border: none;
+        border-radius: 12px;
+        box-shadow: 0px 0px 12px rgba(0, 255, 255, 0.3);
+    }
+
+    /* FORM SECTION */
+    .contact-form-title {
+        text-align: center;
+        font-size: 28px;
+        color: #00eaff;
+        margin-bottom: 20px;
+    }
+
+    .form-group {
+        margin-bottom: 18px;
+    }
+
+    .form-group label {
+        color: #00eaff;
+        font-weight: 600;
+        display: block;
+        margin-bottom: 6px;
+    }
+
+    .form-group input,
+    .form-group textarea {
+        width: 100%;
+        padding: 12px;
+        background: rgba(255, 255, 255, 0.1);
+        border: none;
+        outline: none;
+        color: #fff;
+        border-radius: 8px;
+        font-size: 16px;
+        box-shadow: 0 0 8px rgba(0,255,255,0.15);
+        transition: 0.3s ease;
+    }
+
+    .form-group input:focus,
+    .form-group textarea:focus {
+        box-shadow: 0 0 14px rgba(0,255,255,0.45);
+        transform: scale(1.02);
+    }
+
+    textarea {
+        height: 130px;
+        resize: none;
+    }
+
+    /* SUBMIT BUTTON */
+    .btn-send {
+        width: 100%;
+        padding: 12px;
+        background: #00eaff;
+        color: #000;
+        font-weight: bold;
+        border: none;
+        border-radius: 8px;
+        margin-top: 10px;
+        font-size: 18px;
+        cursor: pointer;
+        transition: 0.3s ease;
+    }
+
+    .btn-send:hover {
+        background: #00fff0;
+        transform: scale(1.05);
+    }
+
+    /* KEYFRAME ANIM */
+    @keyframes fadeUp {
+        from { opacity: 0; transform: translateY(40px); }
+        to { opacity: 1; transform: translateY(0); }
+    }
+</style>
+
+
+<!-- PAGE TITLE -->
+<h1 style="text-align:center; color:#00eaff; margin-top:20px; animation:fadeUp 1s ease;">
+    Contact Us
+</h1>
+<p style="text-align:center; color:#ccc; margin-bottom:40px;">
+    Have questions? Feel free to reach out — we would love to hear from you!
+</p>
+
+<!-- TWO-COLUMN CONTACT SECTION -->
+<div class="contact-wrapper">
+
+    <!-- LEFT: MAP -->
+    <div class="contact-card map-container">
+        <iframe 
+            src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d3687.8359918126705!2d88.36389597464049!3d22.5753932342596!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x3a0277a269b40139%3A0xf122ca6f3df0ee06!2sKolkata%2C%20West%20Bengal!5e0!3m2!1sen!2sin!4v1705740037910"
+            allowfullscreen=""
+            loading="lazy">
+        </iframe>
+    </div>
+
+    <!-- RIGHT: CONTACT FORM -->
+    <div class="contact-card">
+        <h2 class="contact-form-title">Send Us a Message</h2>
+
+        <form method="POST" action="/contact_submit">
+
+            <div class="form-group">
+                <label>Your Name</label>
+                <input type="text" name="name" placeholder="Enter your full name" required>
+            </div>
+
+            <div class="form-group">
+                <label>Your Email</label>
+                <input type="email" name="email" placeholder="Enter your email" required>
+            </div>
+
+            <div class="form-group">
+                <label>Message</label>
+                <textarea name="message" placeholder="Write your message..." required></textarea>
+            </div>
+
+            <button class="btn-send" type="submit">Send Message</button>
+
+        </form>
+    </div>
+
+</div>
+
+{% endblock %}

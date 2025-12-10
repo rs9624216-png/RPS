@@ -1,0 +1,65 @@
+body {
+    background: #f7f7f7;
+    font-family: Arial, sans-serif;
+}
+
+nav {
+    background: #333;
+    padding: 12px;
+}
+
+nav a {
+    color: white;
+    margin-right: 15px;
+    text-decoration: none;
+}
+
+.container {
+    padding: 30px;
+}
+
+.camera-box {
+    border: 3px solid #222;
+    padding: 10px;
+    display: inline-block;
+}
+
+.btn {
+    background: #008cff;
+    padding: 10px 20px;
+    color: white;
+    text-decoration: none;
+    border-radius: 6px;
+}
+/* FIGHT SHAKE */
+@keyframes shake {
+    0%, 100% { transform: translateX(0); }
+    25% { transform: translateX(-10px); }
+    75% { transform: translateX(10px); }
+}
+
+.shake {
+    animation: shake 0.4s ease-in-out;
+}
+
+/* FLASH EFFECT FOR RESULT */
+@keyframes flash {
+    0% { background-color: #00eaff; color: black; }
+    100% { background-color: #0f1826; color: white; }
+}
+
+.flash {
+    animation: flash 0.4s ease-out;
+}
+
+/* FIGHT ANIMATION */
+.fight-animation {
+    font-size: 80px;
+    margin-top: 15px;
+    animation: pop 0.4s ease-out;
+}
+
+@keyframes pop {
+    0% { transform: scale(0.2); }
+    100% { transform: scale(1); }
+}

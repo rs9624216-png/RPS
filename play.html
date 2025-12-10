@@ -1,0 +1,516 @@
+{% extends "base.html" %}
+
+{% block title %}Play Game{% endblock %}
+
+{% block head %}
+<style>
+
+/* ---------------- PAGE BASE ---------------- */
+:root{
+    --neon:#00eaff;
+    --neon-2:#00bcd4;
+    --bg-1:#060814;
+    --card-bg: rgba(10,20,32,0.85);
+}
+
+html,body{height:100%;margin:0;}
+body {
+    background: radial-gradient(1200px 500px at 10% 10%, rgba(0,46,60,0.12), transparent),
+                linear-gradient(180deg,#05060a 0%, #0d131a 100%);
+    color: white;
+    font-family: 'Poppins', sans-serif;
+    overflow-x: hidden;
+}
+
+/* ---------------- PARTICLE BACKDROP ---------------- */
+.particles {
+    position: fixed;
+    inset: 0;
+    z-index: 0;
+    pointer-events: none;
+    overflow: hidden;
+    mix-blend-mode: screen;
+}
+.particles span{
+    position: absolute;
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: linear-gradient(45deg,var(--neon),var(--neon-2));
+    opacity: 0.12;
+    animation: float linear infinite;
+    filter: blur(0.6px);
+}
+@keyframes float {
+    from { transform: translateY(0) translateX(0) scale(0.8); opacity:0.12 }
+    50% { opacity:0.22 }
+    to { transform: translateY(-900px) translateX(40px) scale(1.1); opacity:0 }
+}
+
+/* ---------------- LOADER ---------------- */
+#page-loader {
+    position: fixed;
+    inset: 0;
+    background: linear-gradient(180deg, rgba(3,6,10,0.85), rgba(3,6,10,0.75));
+    z-index: 9999;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    flex-direction:column;
+    gap:18px;
+    transition: opacity .4s ease, visibility .4s ease;
+}
+#page-loader.hidden{opacity:0;visibility:hidden;pointer-events:none;}
+
+.loader-ring {
+    width:88px; height:88px;
+    border-radius:50%;
+    border:6px solid rgba(255,255,255,0.06);
+    border-top-color:var(--neon);
+    animation: spin 1.05s linear infinite;
+    box-shadow: 0 0 18px rgba(0,234,255,0.18);
+}
+@keyframes spin { to { transform: rotate(360deg) } }
+.loader-text { color:#cfeff6; font-size:16px; letter-spacing:1px; }
+
+/* ---------------- PAGE TITLES ---------------- */
+.page-title {
+    text-align: center;
+    font-size: 36px;
+    margin-top: 18px;
+    font-weight: 600;
+    color: var(--neon);
+    text-shadow: 0 0 12px #00eaff66;
+    z-index: 2;
+    position: relative;
+}
+.page-subtitle {
+    text-align: center;
+    margin-bottom: 18px;
+    font-size: 15px;
+    color: #bfeff6cc;
+    z-index: 2;
+    position: relative;
+}
+
+/* ---------------- GAME AREA ---------------- */
+.game-container {
+    display: flex;
+    justify-content: center;
+    gap: 30px;
+    margin-top: 30px;
+    flex-wrap: wrap;
+    z-index: 2;
+    position: relative;
+    padding: 0 20px 40px;
+}
+
+/* 3D Tilt Parent */
+.tilt-wrap {
+    perspective: 1400px;
+    width: 100%;
+    max-width: 640px;
+}
+
+/* Player / AI boxes (3D cards) */
+.player-box, .ai-box {
+    width: 100%;
+    background: var(--card-bg);
+    padding: 28px;
+    border-radius: 18px;
+    text-align: center;
+    box-shadow: 0 10px 40px rgba(0,0,0,0.6), 0 0 35px rgba(0,234,255,0.04);
+    border: 1px solid rgba(0,234,255,0.08);
+    backdrop-filter: blur(8px);
+    transition: transform 0.25s ease, box-shadow 0.25s ease;
+    transform-style: preserve-3d;
+    will-change: transform;
+    margin: 0 auto;
+}
+
+/* inner "card" we tilt */
+.player-card {
+    transform: translateZ(0px);
+    transition: transform 0.18s ease;
+}
+
+/* responsive widths */
+.player-box { max-width: 420px; }
+.ai-box { max-width: 420px; }
+
+/* titles & emoji */
+.player-title {
+    font-size: 28px;
+    margin-bottom: 10px;
+    color: var(--neon);
+    text-shadow: 0 0 10px rgba(0,234,255,0.18);
+}
+.emoji-face { font-size: 86px; margin-bottom:10px; text-shadow: 0 0 16px rgba(0,234,255,0.08); }
+
+/* video styling */
+#video-frame {
+    width: 100%;
+    border: 4px solid rgba(0,234,255,0.12);
+    border-radius: 12px;
+    box-shadow: 0 6px 22px rgba(0,234,255,0.06);
+}
+
+/* ---------------- CENTER PANEL ---------------- */
+.center-panel {
+    text-align: center;
+    margin-top: 28px;
+    z-index: 2;
+}
+
+/* result box with soft 3D pop */
+.result-box {
+    background: linear-gradient(180deg, rgba(8,12,18,0.9), rgba(8,12,18,0.75));
+    color: #fff;
+    padding: 22px;
+    border-radius: 14px;
+    margin-top: 18px;
+    display: inline-block;
+    min-width: 320px;
+    box-shadow: 0 12px 40px rgba(0,0,0,0.6), 0 0 14px rgba(0,234,255,0.06);
+    border: 1px solid rgba(0,234,255,0.06);
+    transform-style: preserve-3d;
+}
+
+/* ---------------- BUTTON (ripple) ---------------- */
+.play-btn {
+    margin-top: 20px;
+    padding: 14px 36px;
+    font-size: 20px;
+    font-weight: 700;
+    background: linear-gradient(90deg,var(--neon),var(--neon-2));
+    color: #00121a;
+    border: none;
+    cursor: pointer;
+    border-radius: 999px;
+    transition: transform .18s ease, box-shadow .18s ease;
+    box-shadow: 0 10px 30px rgba(0,234,255,0.12), 0 0 12px rgba(0,234,255,0.08);
+    position: relative;
+    overflow: hidden;
+}
+.play-btn:active { transform: scale(0.98); }
+.play-btn .ripple {
+    position: absolute;
+    border-radius: 50%;
+    transform: scale(0);
+    background: rgba(255,255,255,0.22);
+    animation: ripple 0.6s linear;
+}
+@keyframes ripple { to { transform: scale(4); opacity:0 } }
+
+/* ---------------- COUNTDOWN / FIGHT ANIM ---------------- */
+.countdown {
+    font-size: 120px;
+    color: var(--neon);
+    text-shadow: 0 0 28px rgba(0,234,255,0.9);
+    text-align: center;
+    margin-top: 12px;
+    z-index: 2;
+    position: relative;
+    animation: pop .22s linear;
+}
+@keyframes pop { from { transform: scale(.4) } to { transform: scale(1) } }
+
+.fight-symbol {
+    font-size: 82px;
+    margin-top: 18px;
+    text-align: center;
+    text-shadow: 0 0 22px rgba(255,255,255,0.12);
+    z-index: 2;
+}
+
+/* small bounce for fight symbol */
+.fight-anim {
+    animation: fightPop .55s cubic-bezier(.2,.9,.2,1);
+}
+@keyframes fightPop {
+    0% { transform: scale(.6) rotate(-6deg) }
+    50% { transform: scale(1.15) rotate(6deg) }
+    100% { transform: scale(1) rotate(0deg) }
+}
+
+/* ---------------- CONFETTI BURST ---------------- */
+.confetti {
+    position: absolute;
+    pointer-events: none;
+    inset: 0;
+    z-index: 999;
+}
+.confetti i{
+    position:absolute;
+    width:8px;height:14px;opacity:0.95;transform-origin:center;
+    background:var(--neon);
+    animation: confettiFly linear forwards;
+    border-radius:2px;
+    box-shadow:0 2px 6px rgba(0,0,0,0.45);
+}
+@keyframes confettiFly {
+    to { transform: translateY(420px) rotate(420deg) translateX(60px); opacity:0 }
+}
+
+/* small responsive tweaks */
+@media (min-width:1000px){
+    .game-container { align-items: flex-start; }
+    .player-box, .ai-box { width:420px; }
+}
+@media (max-width:999px){
+    .player-box, .ai-box { width:92%; }
+    .page-title{font-size:28px;}
+    .countdown{font-size:86px;}
+}
+</style>
+{% endblock %}
+
+
+{% block content %}
+
+<!-- PARTICLES (decorative) -->
+<div class="particles" id="particles" aria-hidden="true"></div>
+
+<!-- LOADER -->
+<div id="page-loader" aria-hidden="true">
+    <div class="loader-ring" aria-hidden="true"></div>
+    <div class="loader-text">Loading game assets...</div>
+</div>
+
+<!-- CONFETTI CONTAINER (created dynamically) -->
+<div class="confetti" id="confetti" aria-hidden="true"></div>
+
+<h1 class="page-title">AI vs HUMAN — Emoji Rock ✊ Paper ✋ Scissors ✌️</h1>
+<p class="page-subtitle">Show gesture → click PLAY → enjoy the face-to-face battle.</p>
+
+<!-- COUNTDOWN -->
+<div id="countdown" class="countdown" style="display:none;">3</div>
+<div class="fight-symbol" id="fightAnim"></div>
+
+<!-- GAME AREA -->
+<div class="game-container">
+
+    <div class="tilt-wrap">
+        <!-- HUMAN Section: kept content identical, wrapped for 3D tilt -->
+        <div class="player-box" id="playerCard">
+            <div class="player-card">
+                
+
+                <h3 style="margin-bottom:6px;">Your Live Gesture</h3>
+                <img id="video-frame" src="/video_feed" alt="live feed">
+
+                <p style="margin-top:12px; font-size:18px;">
+                    Detected: <span id="gesture" style="color:var(--neon);">Detecting...</span>
+                </p>
+            </div>
+        </div>
+    </div>
+
+</div>
+
+<!-- CENTER PANEL (buttons and results untouched) -->
+<div class="center-panel">
+
+    <button class="play-btn" id="playBtn" onclick="startCountdown(event)">
+        PLAY
+    </button>
+
+    <div class="result-box" aria-live="polite">
+        <p><b>Your Move:</b> <span id="yourMove">-</span></p>
+        <p><b>AI Move:</b> <span id="aiMove">-</span></p>
+        <p><b>Result:</b> <span id="gameResult">-</span></p>
+    </div>
+</div>
+
+<!-- ---------------- SCRIPTS ---------------- -->
+<script>
+// ============ PAGE LOADER & PARTICLES =============
+document.addEventListener("DOMContentLoaded", () => {
+    // generate particles decoratively
+    const part = document.getElementById('particles');
+    const count = 22;
+    for(let i=0;i<count;i++){
+        const s = document.createElement('span');
+        s.style.left = (Math.random()*100)+'%';
+        s.style.bottom = (Math.random()*20 - 10)+'%';
+        s.style.width = (4+Math.random()*8)+'px';
+        s.style.height = s.style.width;
+        s.style.animationDuration = (12+Math.random()*18)+'s';
+        s.style.opacity = 0.06 + Math.random()*0.12;
+        s.style.background = `linear-gradient(45deg, rgba(0,234,255,0.9), rgba(0,188,212,0.9))`;
+        part.appendChild(s);
+    }
+
+    // brief simulated loader (hide when DOM+assets ready)
+    const loader = document.getElementById('page-loader');
+    setTimeout(()=> {
+        loader.classList.add('hidden');
+    }, 700); // quick, tweak if you need longer
+
+    // enable 3D tilt interactions
+    initTilt(document.getElementById('playerCard'));
+});
+
+// ============ BUTTON RIPPLE ============
+document.getElementById('playBtn').addEventListener('click', function(e){
+    const btn = e.currentTarget;
+    const rect = btn.getBoundingClientRect();
+    const ripple = document.createElement('span');
+    ripple.className = 'ripple';
+    ripple.style.left = (e.clientX - rect.left) + 'px';
+    ripple.style.top = (e.clientY - rect.top) + 'px';
+    ripple.style.width = ripple.style.height = Math.max(rect.width, rect.height) + 'px';
+    btn.appendChild(ripple);
+    setTimeout(()=> ripple.remove(), 620);
+}, {passive:true});
+
+// ============ 3D TILT (lightweight) ============
+function initTilt(card){
+    if(!card) return;
+    const parent = card.closest('.player-box');
+    let rect;
+    parent.addEventListener('mousemove', (e)=>{
+        rect = parent.getBoundingClientRect();
+        const x = e.clientX - rect.left - rect.width/2;
+        const y = e.clientY - rect.top - rect.height/2;
+        const rx = (-y / (rect.height/2)) * 8; // rotateX
+        const ry = ( x / (rect.width/2)) * 10;  // rotateY
+        card.style.transform = `rotateX(${rx}deg) rotateY(${ry}deg) translateZ(18px)`;
+        parent.style.boxShadow = `0 18px 60px rgba(0,234,255,0.06), ${-ry*2}px ${Math.abs(rx)*.8}px 40px rgba(0,0,0,0.55)`;
+    });
+    parent.addEventListener('mouseleave', ()=>{
+        card.style.transform = 'rotateX(0deg) rotateY(0deg) translateZ(0px)';
+        parent.style.boxShadow = '';
+    });
+    parent.addEventListener('mouseenter', ()=>{});
+}
+
+// ============ CONFETTI BURST ============
+function burstConfetti(){
+    const conf = document.getElementById('confetti');
+    conf.innerHTML = ''; // clear
+    const colors = ['#00eaff','#00bcd4','#7effff','#b6ffff'];
+    for(let i=0;i<18;i++){
+        const el = document.createElement('i');
+        el.style.left = `${45 + (Math.random()*10 - 5)}%`;
+        el.style.top  = `${20 + Math.random()*10}%`;
+        el.style.background = colors[Math.floor(Math.random()*colors.length)];
+        el.style.transform = `translateX(${(Math.random()*200-100)}px) rotate(${Math.random()*320}deg)`;
+        el.style.animationDuration = (0.9 + Math.random()*1.3) + 's';
+        conf.appendChild(el);
+        // remove after animation
+        setTimeout(()=> el.remove(), 2400);
+    }
+}
+
+// ==================== (ORIGINAL GAME LOGIC SCRIPTS) ====================
+
+// Load Sounds
+const beepSound = new Audio("/static/sounds/beep.mp3");
+const winSound  = new Audio("/static/sounds/win.mp3");
+const loseSound = new Audio("/static/sounds/lose.mp3");
+const tieSound  = new Audio("/static/sounds/tie.mp3");
+
+const MOVE_EMOJI = {
+    "rock": "✊",
+    "paper": "✋",
+    "scissors": "✌️",
+    "none": "❔"
+};
+
+function getFightSymbol(user, ai) {
+    if (user === ai) return "🤝";
+    if (user === "rock" && ai === "scissors") return "💥";
+    if (user === "paper" && ai === "rock") return "🌪️";
+    if (user === "scissors" && ai === "paper") return "⚡";
+    if (ai === "rock" && user === "scissors") return "💥";
+    if (ai === "paper" && user === "rock") return "🌪️";
+    if (ai === "scissors" && user === "paper") return "⚡";
+    return "❔";
+}
+
+
+// Update gesture every 300ms
+function updateGesture() {
+    fetch("/current_gesture")
+        .then(res => res.json())
+        .then(data => {
+            // keep exactly same DOM id
+            document.getElementById("gesture").innerText = data.gesture;
+        }).catch(()=>{/* silent fail if backend unreachable */});
+}
+setInterval(updateGesture, 300);
+
+
+// ====== COUNTDOWN + PLAY ======
+function startCountdown(e) {
+    // accept event from button for ripple; keep original logic
+    let countdownDiv = document.getElementById("countdown");
+    countdownDiv.style.display = "block";
+
+    let i = 3;
+    countdownDiv.innerHTML = i;
+
+    // tiny pop animation
+    countdownDiv.classList.remove('pop');
+    void countdownDiv.offsetWidth;
+    countdownDiv.classList.add('pop');
+
+    let timer = setInterval(() => {
+        if(i>0) beepSound.play();
+        countdownDiv.innerHTML = i;
+        i--;
+
+        if (i < 0) {
+            clearInterval(timer);
+            countdownDiv.style.display = "none";
+            playRound();
+        }
+    }, 1000);
+}
+
+
+// ===================== PLAY ROUND =====================
+function playRound() {
+    let gesture = document.getElementById("gesture").innerText || "none";
+
+    fetch(`/play_round?gesture=${encodeURIComponent(gesture)}`)
+        .then(res => res.json())
+        .then(data => {
+
+            let user = data.user;
+            let ai   = data.ai_choice;
+
+            // preserve original elements and names
+            document.getElementById("yourMove").innerText = user;
+            document.getElementById("aiMove").innerText   = ai;
+            document.getElementById("gameResult").innerText = data.result;
+
+            // animate fight symbol and result
+            const fight = document.getElementById("fightAnim");
+            fight.innerText = getFightSymbol(user, ai);
+            fight.classList.add('fight-anim');
+            setTimeout(()=> fight.classList.remove('fight-anim'), 700);
+
+            const resultBox = document.querySelector(".result-box");
+            resultBox.classList.add("flash");
+            setTimeout(() => resultBox.classList.remove("flash"), 420);
+
+            // sound & confetti
+            if (data.result === "You Win!") {
+                winSound.play();
+                burstConfetti();
+            }
+            else if (data.result === "AI Wins!") {
+                loseSound.play();
+            }
+            else tieSound.play();
+        })
+        .catch(err=>{
+            console.error('play_round error', err);
+        });
+}
+
+</script>
+
+{% endblock %}
